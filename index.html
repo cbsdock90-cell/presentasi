@@ -262,24 +262,86 @@
               <input type="text" id="photoSlideTitle" class="text-input" placeholder="Contoh: Dokumentasi Docking TB Chatay 38" />
             </div>
             <div>
-              <label for="photoLayout" class="section-label">Tata Letak Slide</label>
-              <select id="photoLayout" class="text-input">
-                <option value="auto">Otomatis Rapi (Maks. 4 Foto / Slide)</option>
-                <option value="single">1 Foto Penuh per Slide</option>
-              </select>
+              <label for="photoSlideSub" class="section-label">Keterangan / Subjudul (Opsional)</label>
+              <input type="text" id="photoSlideSub" class="text-input" placeholder="Contoh: Progress pengelasan lambung — Des 2026" />
             </div>
           </div>
+
+          <!-- Jumlah Foto per Slide (1, 2, 3, atau 4) -->
           <div>
-            <label for="photoSlideSub" class="section-label">Keterangan / Subjudul (Opsional)</label>
-            <input type="text" id="photoSlideSub" class="text-input" placeholder="Contoh: Progress pengelasan lambung & pipa — Desember 2026" />
+            <label class="section-label">Jumlah Foto per Slide</label>
+            <div class="layout-picker" id="photoLayoutPicker" role="radiogroup" aria-label="Pilih jumlah foto per slide">
+              <button type="button" class="layout-opt" data-photo-layout="1">
+                <span class="layout-mini layout-mini-1"><i></i></span>
+                <span>1 Foto</span>
+              </button>
+              <button type="button" class="layout-opt" data-photo-layout="2">
+                <span class="layout-mini layout-mini-2"><i></i><i></i></span>
+                <span>2 Foto</span>
+              </button>
+              <button type="button" class="layout-opt" data-photo-layout="3">
+                <span class="layout-mini layout-mini-3"><i></i><i></i><i></i></span>
+                <span>3 Foto</span>
+              </button>
+              <button type="button" class="layout-opt active" data-photo-layout="4">
+                <span class="layout-mini layout-mini-4"><i></i><i></i><i></i><i></i></span>
+                <span>4 Foto</span>
+              </button>
+            </div>
+            <input type="hidden" id="photoLayout" value="4" />
           </div>
+
           <div class="dropzone dropzone-sm" id="photoDropzone">
             <input type="file" id="photoFileInput" accept="image/*" multiple hidden />
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="dropzone-icon"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
             <div class="dropzone-title">Klik untuk pilih <strong>Foto (JPG/PNG/WEBP)</strong> atau tarik ke sini</div>
-            <div class="dropzone-sub">Bisa memilih banyak foto sekaligus</div>
+            <div class="dropzone-sub">Bisa memilih banyak foto sekaligus — otomatis dibagi sesuai pilihan 1 / 2 / 3 / 4 foto per slide</div>
           </div>
           <div class="photo-preview-list" id="photoPreviewList" style="display:none;"></div>
+
+          <!-- Tambahan Tulisan & Dokumen di Dalam Slide -->
+          <div class="slide-extra-box">
+            <div class="slide-extra-head">
+              <div>
+                <div class="slide-extra-title">📝 Tulisan &amp; 📎 Dokumen dalam Slide (Opsional)</div>
+                <div class="slide-extra-sub">Tampilkan uraian tulisan dan/atau lampiran dokumen (PDF, Word, Excel, Teks, Gambar) berdampingan dengan foto.</div>
+              </div>
+              <div class="panel-pos-toggle" id="panelPosToggle" title="Posisi panel tulisan & dokumen pada slide">
+                <button type="button" class="panel-pos-btn active" data-panel-pos="right">Samping Kanan</button>
+                <button type="button" class="panel-pos-btn" data-panel-pos="bottom">Di Bawah Foto</button>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div>
+                <label for="photoNoteTitle" class="section-label">Judul Tulisan / Catatan</label>
+                <input type="text" id="photoNoteTitle" class="text-input" placeholder="Contoh: Catatan Pekerjaan / Temuan Lapangan" />
+              </div>
+              <div>
+                <label class="section-label">Lampirkan Dokumen ke Slide Ini</label>
+                <div class="inline-doc-row">
+                  <input type="file" id="photoDocInput" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.md,image/*" hidden />
+                  <button type="button" class="btn btn-ghost btn-sm" id="btnPickSlideDoc">📎 Pilih Dokumen (PDF / File)</button>
+                  <div class="doc-page-wrap" id="slideDocPageWrap" style="display:none;">
+                    <label for="slideDocPage" class="doc-page-label">Hal.</label>
+                    <input type="number" id="slideDocPage" class="text-input doc-page-input" min="1" value="1" title="Nomor halaman PDF yang ditampilkan di slide" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="attached-doc-chip" id="attachedDocChip" style="display:none;">
+              <span class="attached-doc-badge" id="attachedDocBadge">PDF</span>
+              <span class="attached-doc-name" id="attachedDocName">dokumen.pdf</span>
+              <span class="attached-doc-size" id="attachedDocSize"></span>
+              <button type="button" class="photo-remove-btn" id="btnRemoveSlideDoc" title="Hapus lampiran dokumen">&times;</button>
+            </div>
+
+            <div>
+              <label for="photoNoteText" class="section-label">Isi Tulisan / Uraian</label>
+              <textarea id="photoNoteText" class="text-input text-area-input" rows="3" placeholder="Tulis penjelasan, catatan progress, atau poin-poin penting di sini... (Gunakan tanda - di awal baris untuk membuat daftar poin)"></textarea>
+            </div>
+          </div>
         </div>
 
         <!-- PDF Tab -->
@@ -312,6 +374,37 @@
       <div class="modal-footer">
         <button class="btn btn-ghost" id="btnCancelMediaModal">Batal</button>
         <button class="btn btn-primary" id="btnAddMediaSlides">Tambahkan ke Presentasi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Picker Popup (Pilih Gambar yang Ditampilkan di Slide) -->
+  <div class="modal-backdrop no-print" id="photoPickerModal" aria-hidden="true">
+    <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="photoPickerTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="photoPickerTitle">Pilih Gambar yang Ditampilkan</h2>
+          <p class="modal-desc">Centang 1 sampai 4 gambar yang ingin ditampilkan pada slide ini. Tata letak slide akan menyesuaikan otomatis.</p>
+        </div>
+        <button class="modal-close" id="btnClosePhotoPicker" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="picker-toolbar">
+          <div class="picker-counter" id="pickerCounter">Terpilih: <strong>0</strong> / 4 Foto</div>
+          <div class="picker-actions">
+            <input type="file" id="pickerUploadInput" accept="image/*" multiple hidden />
+            <button type="button" class="btn btn-ghost btn-xs" id="btnPickerUpload">+ Tambah Foto</button>
+            <button type="button" class="btn btn-ghost btn-xs" id="btnPickerClear">Hapus Centang</button>
+          </div>
+        </div>
+        <div class="import-status" id="pickerStatus" style="display:none;"></div>
+        <div class="picker-grid" id="pickerGrid"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="btnCancelPhotoPicker">Batal</button>
+        <button type="button" class="btn btn-primary" id="btnApplyPhotoPicker">Tampilkan Gambar Terpilih</button>
       </div>
     </div>
   </div>
