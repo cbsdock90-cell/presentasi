@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShipDeck — Presentasi Progress Kapal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Control Bar (hidden in fullscreen presentation & print) -->
+  <header class="topbar no-print" id="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />
+            <path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76" />
+            <path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6" />
+            <path d="M12 10v4" />
+            <path d="M12 2v3" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">ShipDeck</div>
+          <div class="brand-sub" id="activeFileBadge">Data Contoh (4 Kapal)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <button class="btn btn-primary" id="btnOpenImport" title="Import dari Link Google Drive / Sheets atau file Excel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span>Import Link / Excel</span>
+      </button>
+      <button class="btn btn-ghost" id="btnOpenMedia" title="Tambahkan slide dari Foto Dokumentasi atau file PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+        <span>+ Foto / PDF</span>
+      </button>
+      <button class="btn btn-ghost" id="btnNewProject" title="Reset semua data dan mulai proyek presentasi baru">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+        <span>Proyek Baru</span>
+      </button>
+      <button class="btn btn-ghost" id="btnRefreshLink" style="display:none;" title="Muat ulang data terbaru dari link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        <span>Sync Ulang</span>
+      </button>
+    </div>
+
+    <div class="topbar-right">
+      <button class="btn btn-ghost" id="btnTheme" title="Ganti Tema Terang / Gelap">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <span id="themeLabel">Mode Gelap</span>
+      </button>
+      <button class="btn btn-ghost" id="btnExportPdf" title="Cetak atau Simpan ke PDF (Landscape)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+        <span>Export PDF</span>
+      </button>
+      <button class="btn btn-ghost" id="btnExportPptx" title="Export seluruh slide ke file PowerPoint (.pptx)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><path d="M9 10h3a2 2 0 0 0 0-4H9v8"/></svg>
+        <span id="exportPptxLabel">Export PPTX</span>
+      </button>
+      <button class="btn btn-accent" id="btnPresent" title="Mode Presentasi Layar Penuh (F)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+        <span>Presentasi</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Presentation Stage -->
+  <main class="stage" id="stage">
+    <div class="slides-container" id="slidesContainer"></div>
+  </main>
+
+  <!-- Floating Slide Navigator Bar -->
+  <nav class="slide-nav no-print" id="slideNav" aria-label="Navigasi Slide">
+    <button class="nav-arrow" id="btnPrev" title="Slide Sebelumnya (Panah Kiri)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="slide-pills" id="slidePills" title="Tahan klik kiri & geser untuk mengubah urutan slide"></div>
+    <div class="slide-counter" id="slideCounter">1 / 5</div>
+    <button class="nav-arrow" id="btnNext" title="Slide Berikutnya (Panah Kanan)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <button class="nav-arrow" id="btnHideNav" title="Sembunyikan Bar Navigasi (H)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <button class="nav-arrow nav-exit-fs" id="btnExitFs" title="Keluar Layar Penuh (Esc)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>
+    </button>
+  </nav>
+
+  <!-- Subtle Floating Restore Button when Navigator is Hidden -->
+  <button class="nav-restore-pill no-print" id="btnShowNav" title="Tampilkan Bar Navigasi (H)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m18 15-6-6-6 6"/></svg>
+    <span>Navigasi</span>
+  </button>
+
+  <!-- Floating Tooltip for Gantt Bars -->
+  <div class="gantt-tooltip no-print" id="ganttTooltip" role="tooltip"></div>
+
+  <!-- Floating Zoom Indicator Pill -->
+  <div class="zoom-pill no-print" id="zoomPill" aria-live="polite">
+    <button class="zoom-btn" id="btnZoomOut" title="Zoom Out (-)">−</button>
+    <button class="zoom-readout" id="btnZoomReset" title="Reset Zoom ke 100% (0)">100%</button>
+    <button class="zoom-btn" id="btnZoomIn" title="Zoom In (+)">+</button>
+  </div>
+
+  <!-- Floating Annotation Sidebar Toggle (Right Edge) -->
+  <button class="anno-toggle-fab no-print" id="btnToggleAnnotate" title="Buka / Tutup Sidebar Coretan & Catatan (A)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    <span>Coret</span>
+  </button>
+
+  <!-- Floating Annotation Sidebar (Separate Layer Tools) -->
+  <aside class="anno-sidebar no-print" id="annoSidebar" aria-label="Alat Coretan & Catatan Presentasi">
+    <div class="anno-sidebar-head">
+      <span class="anno-sidebar-title">Layer Coretan</span>
+      <button class="anno-mini-btn" id="btnCloseAnno" title="Tutup Sidebar (A)">&times;</button>
+    </div>
+
+    <div class="anno-tool-group">
+      <button class="anno-tool active" data-anno-tool="select" title="Kursor Normal / Geser Catatan (Esc)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>
+        <span>Pilih</span>
+      </button>
+      <button class="anno-tool" data-anno-tool="pen" title="Pena — Coret Bebas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+        <span>Coret</span>
+      </button>
+      <button class="anno-tool" data-anno-tool="highlighter" title="Stabilo — Tandai Teks/Jadwal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+        <span>Tandai</span>
+      </button>
+      <button class="anno-tool" data-anno-tool="arrow" title="Garis Panah Lurus">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19 19 5"/><path d="M9 5h10v10"/></svg>
+        <span>Garis</span>
+      </button>
+      <button class="anno-tool" data-anno-tool="rect" title="Kotak Penanda Area">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14" rx="2"/></svg>
+        <span>Kotak</span>
+      </button>
+      <button class="anno-tool" data-anno-tool="text" title="Catatan Teks (Klik di Slide)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+        <span>Catat</span>
+      </button>
+      <button class="anno-tool" data-anno-tool="eraser" title="Penghapus — Klik Coretan untuk Menghapus">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+        <span>Hapus</span>
+      </button>
+    </div>
+
+    <div class="anno-divider"></div>
+
+    <div class="anno-colors" title="Warna Coretan">
+      <button class="anno-color active" data-anno-color="#ef4444" style="background:#ef4444" title="Merah"></button>
+      <button class="anno-color" data-anno-color="#f59e0b" style="background:#f59e0b" title="Kuning / Oranye"></button>
+      <button class="anno-color" data-anno-color="#0284c7" style="background:#0284c7" title="Biru"></button>
+      <button class="anno-color" data-anno-color="#10b981" style="background:#10b981" title="Hijau"></button>
+      <button class="anno-color" data-anno-color="#0f172a" style="background:#0f172a" title="Hitam"></button>
+    </div>
+
+    <div class="anno-sizes" title="Ketebalan Garis">
+      <button class="anno-size" data-anno-size="2.5" title="Tipis"><span style="width:5px;height:5px"></span></button>
+      <button class="anno-size active" data-anno-size="4.5" title="Sedang"><span style="width:9px;height:9px"></span></button>
+      <button class="anno-size" data-anno-size="8" title="Tebal"><span style="width:13px;height:13px"></span></button>
+    </div>
+
+    <div class="anno-divider"></div>
+
+    <div class="anno-actions">
+      <button class="anno-act-btn" id="btnAnnoUndo" title="Undo Coretan Terakhir (Ctrl+Z)">↶ Undo</button>
+      <button class="anno-act-btn" id="btnAnnoToggleLayer" title="Sembunyikan / Tampilkan Layer Coretan">👁️ Layer</button>
+      <button class="anno-act-btn danger" id="btnAnnoClear" title="Hapus Semua Coretan di Slide Ini">🗑️ Bersih</button>
+    </div>
+  </aside>
+
+  <!-- Import Modal -->
+  <div class="modal-backdrop no-print" id="importModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle">Import Data Progress Kapal</h2>
+          <p class="modal-desc">Tempel link Google Drive / Google Sheets atau pilih file Excel (.xlsx) untuk membuat slide presentasi secara otomatis.</p>
+        </div>
+        <button class="modal-close" id="btnCloseModal" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Link Import Section -->
+        <div class="import-section">
+          <div class="section-label-row">
+            <label for="linkInput" class="section-label">1. Import dari Link Google Drive / Google Sheets</label>
+            <span class="server-pill" id="serverStatusPill">Memeriksa server...</span>
+          </div>
+          <div class="link-input-row">
+            <input
+              type="url"
+              id="linkInput"
+              class="text-input"
+              placeholder="https://docs.google.com/spreadsheets/d/... atau https://drive.google.com/file/d/..."
+              autocomplete="off"
+            />
+            <button class="btn btn-primary" id="btnImportLink">
+              <span>Muat Link</span>
+            </button>
+          </div>
+          <p class="helper-text">
+            Pastikan akses file di Google Drive disetel ke <strong>"Siapa saja yang memiliki link"</strong> (Pelihat / Editor). Semua sheet &amp; warna jadwal akan terbaca otomatis.
+          </p>
+        </div>
+
+        <!-- Error / Loading Feedback (always visible right under link input) -->
+        <div class="import-status" id="importStatus" style="display:none;"></div>
+
+        <div class="divider-or"><span>ATAU</span></div>
+
+        <!-- File Upload Section -->
+        <div class="import-section">
+          <label class="section-label">2. Upload File Excel (.xlsx) Lokal</label>
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="fileInput" accept=".xlsx" hidden />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="dropzone-icon"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <div class="dropzone-title">Klik untuk pilih file <strong>.xlsx</strong> atau tarik file ke sini</div>
+            <div class="dropzone-sub">Mendukung format multi-sheet, warna sel jadwal, &amp; persentase progress</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="btnLoadSample">Muat Data Contoh (4 Kapal)</button>
+        <button class="btn btn-ghost" id="btnCancelModal">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Photo / PDF Modal -->
+  <div class="modal-backdrop no-print" id="mediaModal" aria-hidden="true">
+    <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="mediaModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="mediaModalTitle">Tambah Slide Foto / PDF</h2>
+          <p class="modal-desc">Tambahkan foto dokumentasi lapangan atau dokumen PDF langsung ke dalam dek presentasi Anda.</p>
+        </div>
+        <button class="modal-close" id="btnCloseMediaModal" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-media-tab="photo">📷 Foto Dokumentasi</button>
+        <button class="modal-tab" data-media-tab="pdf">📄 Dokumen PDF</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Photo Tab -->
+        <div class="media-pane active" id="panePhoto">
+          <div class="form-row-2">
+            <div>
+              <label for="photoSlideTitle" class="section-label">Judul Slide</label>
+              <input type="text" id="photoSlideTitle" class="text-input" placeholder="Contoh: Dokumentasi Docking TB Chatay 38" />
+            </div>
+            <div>
+              <label for="photoLayout" class="section-label">Tata Letak Slide</label>
+              <select id="photoLayout" class="text-input">
+                <option value="auto">Otomatis Rapi (Maks. 4 Foto / Slide)</option>
+                <option value="single">1 Foto Penuh per Slide</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="photoSlideSub" class="section-label">Keterangan / Subjudul (Opsional)</label>
+            <input type="text" id="photoSlideSub" class="text-input" placeholder="Contoh: Progress pengelasan lambung & pipa — Desember 2026" />
+          </div>
+          <div class="dropzone dropzone-sm" id="photoDropzone">
+            <input type="file" id="photoFileInput" accept="image/*" multiple hidden />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="dropzone-icon"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+            <div class="dropzone-title">Klik untuk pilih <strong>Foto (JPG/PNG/WEBP)</strong> atau tarik ke sini</div>
+            <div class="dropzone-sub">Bisa memilih banyak foto sekaligus</div>
+          </div>
+          <div class="photo-preview-list" id="photoPreviewList" style="display:none;"></div>
+        </div>
+
+        <!-- PDF Tab -->
+        <div class="media-pane" id="panePdf">
+          <div class="form-row-2">
+            <div>
+              <label for="pdfSlideTitle" class="section-label">Judul Slide (Opsional)</label>
+              <input type="text" id="pdfSlideTitle" class="text-input" placeholder="Otomatis dari nama file PDF" />
+            </div>
+            <div>
+              <label for="pdfPageRange" class="section-label">Halaman yang Diambil</label>
+              <input type="text" id="pdfPageRange" class="text-input" placeholder="Semua (atau misal: 1-3, 5)" />
+            </div>
+          </div>
+          <div>
+            <label for="pdfSlideSub" class="section-label">Keterangan / Subjudul (Opsional)</label>
+            <input type="text" id="pdfSlideSub" class="text-input" placeholder="Contoh: Lampiran Laporan Resmi / Gambar Teknis" />
+          </div>
+          <div class="dropzone dropzone-sm" id="pdfDropzone">
+            <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" hidden />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="dropzone-icon"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <div class="dropzone-title" id="pdfDropzoneTitle">Klik untuk pilih file <strong>.PDF</strong> atau tarik file ke sini</div>
+            <div class="dropzone-sub" id="pdfDropzoneSub">Setiap halaman PDF akan otomatis diubah menjadi slide presentasi tajam</div>
+          </div>
+        </div>
+
+        <div class="import-status" id="mediaStatus" style="display:none;"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="btnCancelMediaModal">Batal</button>
+        <button class="btn btn-primary" id="btnAddMediaSlides">Tambahkan ke Presentasi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Lightbox Zoom -->
+  <div class="lightbox-backdrop no-print" id="photoLightbox" aria-hidden="true">
+    <button class="lightbox-close" id="btnCloseLightbox" aria-label="Tutup">&times;</button>
+    <img id="lightboxImg" src="" alt="Preview Foto" />
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
+  <!-- Large Task Detail Popup (on clicking any Gantt Bar or Task Name) -->
+  <div class="modal-backdrop no-print" id="taskPopupModal" aria-hidden="true">
+    <div class="task-popup-card" role="dialog" aria-modal="true" aria-labelledby="taskPopupTitle">
+      <div class="task-popup-top">
+        <div class="task-popup-badges">
+          <span class="badge badge-docking" id="taskPopupShip">KAPAL</span>
+          <span class="meta-chip" id="taskPopupNo">Item #1</span>
+        </div>
+        <button class="modal-close" id="btnCloseTaskPopup" aria-label="Tutup">&times;</button>
+      </div>
+      <h2 class="task-popup-title" id="taskPopupTitle">Nama Pekerjaan</h2>
+      <div class="task-popup-grid">
+        <div class="task-popup-box">
+          <div class="tp-label">📅 Jadwal Pelaksanaan</div>
+          <div class="tp-val" id="taskPopupPeriod">-</div>
+        </div>
+        <div class="task-popup-box">
+          <div class="tp-label">📊 Status / Progress</div>
+          <div class="tp-val accent" id="taskPopupStatus">-</div>
+          <div class="progress-track" id="taskPopupProgressWrap" style="margin-top:8px;display:none;">
+            <div class="progress-fill" id="taskPopupProgressFill" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="task-popup-footer">
+        <span class="tp-hint">Klik di luar kotak atau tekan <strong>Esc</strong> untuk menutup</span>
+        <button class="btn btn-primary" id="btnOkTaskPopup">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="vendor/exceljs.min.js"></script>
+  <script src="vendor/pdf.min.js"></script>
+  <script src="vendor/pdf.worker.min.js"></script>
+  <script src="vendor/pptxgen.bundle.js"></script>
+  <script src="parser.js"></script>
+  <script src="pptx-exporter.js"></script>
+  <script src="sample-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
